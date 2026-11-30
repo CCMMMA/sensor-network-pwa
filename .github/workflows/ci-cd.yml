@@ -167,7 +167,7 @@ jobs:
           ignore-unfixed: true
           severity: HIGH,CRITICAL
       - name: Generate software bill of materials
-        uses: anchore/sbom-action@v0.24.3
+        uses: anchore/sbom-action@v0.24.4
         with:
           image: pwa:ci
           format: spdx-json
