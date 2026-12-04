@@ -58,7 +58,12 @@ are ignored, so a configuration file shared with the collector works unchanged.
   Gunicorn uses its own `--bind`
 - `baseUrl`: public URL used in email links (fast-login, onboarding, password reset);
   its host is also accepted as a valid origin for form submissions. Defaults to
-  `http://<httpHost>:<httpPort>`
+  `http://<httpHost>:<httpPort>`. Administrators can override the address used in email
+  links at runtime under **Administration → Settings → Email links** (for example
+  `https://network.meteo.uniparthenope.it`, giving
+  `https://network.meteo.uniparthenope.it/request-account/complete?token=...`); the saved
+  value is kept in the application database and takes precedence over `baseUrl` for email
+  links only. Leave it empty to fall back to `baseUrl`
 - `databaseUrl`: SQLAlchemy URL for the application database. `DATABASE_URL` is preferred
   for production secrets; PostgreSQL (`postgresql+psycopg://...`) is recommended.
 - `authDbPath`: backwards-compatible SQLite file for users, account requests, station policies and
@@ -130,7 +135,7 @@ Behavior:
   most `smtpQueueBatchSize` messages per scan and retries failures with exponential
   backoff up to one hour
 - onboarding, forgot-password, alarm, and workflow emails need SMTP configuration;
-  emails containing application links also need a correct `baseUrl`
+  emails containing application links also need a correct `baseUrl` or **Settings → Email links** value
 
 ```json
 {

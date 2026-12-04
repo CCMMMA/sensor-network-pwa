@@ -21,7 +21,7 @@ from sensor_network_pwa.dashboard import build_public_station_snapshot
 from sensor_network_pwa.db_migrate import migrate_sqlite
 from sensor_network_pwa.influx import init_influx_runtime
 from sensor_network_pwa.log import logger
-from sensor_network_pwa.mailer import drain_email_queue, queue_email
+from sensor_network_pwa.mailer import drain_email_queue, email_link_base, queue_email
 from sensor_network_pwa.maintenance import backup_database, restore_drill, verify_database
 from sensor_network_pwa.runtime import runtime
 from sensor_network_pwa.storage import iter_csv_files_newest_first, iter_csv_rows, load_station_rows, to_float
@@ -1219,6 +1219,38 @@ class WebAndAuthTests(unittest.TestCase):
         self.assertIn("https://collector.example.org/request-account/complete?token=", body)
         token = body.split("complete?token=")[1].split("<")[0].strip()
         self.assertEqual(self.store.complete_account_request(token, "newuser", STRONG), (True, "Account created"))
+
+    def test_admin_sets_the_public_url_of_email_links(self):
+        admin = self.client("admin")
+        response = admin.post("/admin/settings/email-links", data={"email_base_url": "ftp://bad.example.org"})
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("email_base_url", self.store.get_app_settings(("email_base_url",)))
+        self.assertEqual(
+            self.client("bob")
+            .post("/admin/settings/email-links", data={"email_base_url": "https://x.org"})
+            .status_code,
+            403,
+        )
+
+        response = admin.post(
+            "/admin/settings/email-links", data={"email_base_url": "https://network.meteo.uniparthenope.it/"}
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            self.store.get_app_settings(("email_base_url",)),
+            {"email_base_url": "https://network.meteo.uniparthenope.it"},
+        )
+        self.assertEqual(email_link_base(dict(self.cfg), self.store), "https://network.meteo.uniparthenope.it")
+        self.store.create_account_request("new@example.org", "please")
+        request_id = self.store.list_account_requests("pending")[0]["id"]
+        admin.post(f"/admin/requests/{request_id}/approve")
+        body = admin.get("/admin").get_data(as_text=True)
+        self.assertIn("https://network.meteo.uniparthenope.it/request-account/complete?token=", body)
+
+        self.assertIn('value="https://network.meteo.uniparthenope.it"', body)
+
+        admin.post("/admin/settings/email-links", data={"email_base_url": ""})
+        self.assertEqual(email_link_base(dict(self.cfg), self.store), self.cfg["base_url"])
 
     def test_station_page_time_ranges_paging_and_order(self):
         for minutes in range(1, 121):

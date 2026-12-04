@@ -619,6 +619,9 @@ by `Open dashboard` on the home map and station cards.
 - administrators manage brand, theme colours, logo, and application icon together in
   **Administration → Settings → Appearance**; values are saved in the application
   database and take effect immediately
+- **Administration → Settings → Email links** sets the public URL placed in emailed links
+  (onboarding, fast login, password reset, notifications), for example
+  `https://network.meteo.uniparthenope.it`; leave it empty to use `baseUrl`
 - `webAppLogo` sets the global app logo and `webAppIcon` sets the install icon
 - `webAppLink` can wrap the home-page logo with an external hyperlink
 - `webInfoLink` can add an `Info` link on the home page before `Login`

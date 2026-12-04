@@ -97,6 +97,7 @@ def reject_cross_site_writes():
         request.host,
         request.headers.get("X-Forwarded-Host", "").split(",")[0].strip(),
         urlsplit(get_cfg().get("base_url") or "").netloc,
+        urlsplit(get_cfg().get("email_base_url") or "").netloc,
     ):
         try:
             host = (urlsplit("//" + candidate).hostname or "").lower() if candidate else ""

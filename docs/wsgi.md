@@ -177,6 +177,7 @@ Important:
 - `httpHost` must be `0.0.0.0`
 - `httpPort` stays `8080` inside the application container
 - `baseUrl` must match the public external URL seen by users, not `http://host:8087`
+  (administrators can also fix email links without a restart under **Settings → Email links**)
 - if the external reverse proxy terminates TLS, `baseUrl` should still use the final public `https://...` URL
 
 The config mounts below are read-only. `./data` must be the directory the collector writes its CSV storage to. See [operations](operations.md) for process roles, watchdog behavior, and backups.
@@ -349,6 +350,8 @@ curl -I https://public.example.org/
 - forgot-password email uses the `baseUrl` host
 - fast-login email uses the `baseUrl` host
 - onboarding links from account approval use the `baseUrl` host
+- a value saved under **Administration → Settings → Email links** replaces the `baseUrl`
+  host in all of these links
 
 ### 8. Restart and update workflow
 

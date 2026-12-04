@@ -480,6 +480,16 @@
         </div>
         <button class="btn btn-primary mt-3" type="submit">Save appearance</button>
       </form>
+
+      <h2 class="h5 mt-4">Email links</h2>
+      <p class="text-muted">Public address placed in links sent by email (account onboarding, fast login, password reset, notifications). Use the URL users open in the browser, for example behind a reverse proxy.</p>
+      <form method="post" action="{{ url_for('admin.save_email_links') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label" for="emailBaseUrl">Public URL</label>
+        <input class="form-control" id="emailBaseUrl" name="email_base_url" type="url" value="{{ appearance.email_base_url or '' }}" placeholder="{{ email_link_default }}" aria-describedby="emailBaseUrlHelp">
+        <div class="form-text" id="emailBaseUrlHelp">Example: <code>https://network.meteo.uniparthenope.it</code> gives <code>https://network.meteo.uniparthenope.it/request-account/complete?token=…</code>. Leave empty to use the configured <code>baseUrl</code> ({{ email_link_default }}).</div>
+        <button class="btn btn-primary mt-3" type="submit">Save email links</button>
+      </form>
     </div>
 
     {# ------------------------------ Requests ------------------------------ #}

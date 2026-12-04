@@ -90,7 +90,7 @@ and watchdog services from the same image (see [Docker deployment](docs/docker.m
 | `pathStorage` | Storage root written by the collector (read here, plus `_logos` for uploads) |
 | `databaseUrl` | SQLAlchemy database URL; use PostgreSQL in production (environment: `DATABASE_URL`) |
 | `authDbPath` | Backwards-compatible SQLite file used when `databaseUrl` is unset |
-| `baseUrl` | URL users open; used in email links and to accept form submissions |
+| `baseUrl` | URL users open; used in email links and to accept form submissions. Administrators can override the email-link address under **Settings → Email links** |
 | `webSessionSecret` | Secret signing the session cookies |
 | `webAppName`, `webAppShortName` | Brand and installed-app names; administrators can override them under **Settings → Appearance** |
 | `webAppLogo`, `webAppIcon` | Optional logo and install-icon paths; bundled meteo@uniparthenope artwork is used by default |

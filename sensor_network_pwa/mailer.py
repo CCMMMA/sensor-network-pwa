@@ -64,6 +64,21 @@ def send_email(cfg: dict, recipients, subject: str, body_text: str):
         return False
 
 
+EMAIL_BASE_URL_KEY = "email_base_url"
+
+
+def email_link_base(cfg: dict, store=None) -> str:
+    """Public URL that prefixes links in emails.
+
+    Administrators can set it under Administration -> Settings; it falls back to
+    `baseUrl`. Pass the store to read the current value from another process.
+    """
+    value = cfg.get(EMAIL_BASE_URL_KEY)
+    if store is not None:
+        value = store.get_app_settings((EMAIL_BASE_URL_KEY,)).get(EMAIL_BASE_URL_KEY, value)
+    return str(value or "").strip().rstrip("/") or str(cfg.get("base_url") or "")
+
+
 def compose_external_url(base_url: str, path: str, query=None) -> str:
     root = str(base_url or "").strip().rstrip("/")
     suffix = "/" + str(path or "").lstrip("/")

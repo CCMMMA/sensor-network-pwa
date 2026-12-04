@@ -4,7 +4,7 @@ import hashlib
 
 from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session, url_for
 
-from sensor_network_pwa.mailer import compose_external_url, queue_email
+from sensor_network_pwa.mailer import compose_external_url, email_link_base, queue_email
 from sensor_network_pwa.validation import validate_password_strength
 from sensor_network_pwa.web.access import current_user, get_cfg, get_store, login_required
 
@@ -128,7 +128,7 @@ def forgot_password():
         user = get_store().find_active_user_by_identity(identity)
         if user and user.get("email"):
             token = get_store().create_password_reset_token(user["username"], ttl_minutes=30)
-            link = compose_external_url(get_cfg()["base_url"], url_for("auth.reset_password"), {"token": token})
+            link = compose_external_url(email_link_base(get_cfg()), url_for("auth.reset_password"), {"token": token})
             queue_email(
                 get_cfg(),
                 get_store(),
@@ -214,7 +214,7 @@ def request_account():
                         f"Email: {email}\n"
                         f"Reason: {reason.strip() or '-'}\n\n"
                         "Review it in the admin panel:\n"
-                        f"{compose_external_url(get_cfg()['base_url'], url_for('admin.index'))}\n"
+                        f"{compose_external_url(email_link_base(get_cfg()), url_for('admin.index'))}\n"
                     ),
                 )
         else:

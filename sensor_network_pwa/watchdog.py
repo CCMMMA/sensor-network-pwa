@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from sensor_network_pwa.access_store import NOTIFICATION_LINK_TTL_MIN, AccessStore
 from sensor_network_pwa.anomalies import anomaly_base_type, evaluate_station_anomalies
 from sensor_network_pwa.log import logger
-from sensor_network_pwa.mailer import compose_external_url, drain_email_queue, queue_email, send_email
+from sensor_network_pwa.mailer import compose_external_url, drain_email_queue, email_link_base, queue_email, send_email
 from sensor_network_pwa.storage import collect_instruments, load_station_rows
 from sensor_network_pwa.timeutil import parse_iso_ts, utc_now
 from sensor_network_pwa.workflows import run_workflows
@@ -93,7 +93,7 @@ def build_notification_email(cfg: dict, events, interval_min: int, login_link: s
     lines.append(login_link)
     lines.append("")
     lines.append("After that, log in and open:")
-    lines.append(compose_external_url(cfg["base_url"], "profile") + "#notifications")
+    lines.append(compose_external_url(email_link_base(cfg), "profile") + "#notifications")
     return subject, "\n".join(lines) + "\n"
 
 
@@ -128,11 +128,15 @@ def send_watchdog_notifications(cfg: dict, access_store: AccessStore, failing, n
         entry = outbox.setdefault(row["username"], {"email": row["email"], "events": []})
         entry["events"].append({**row, "kind": "recovery", "notification_id": row["id"]})
 
+    link_base = email_link_base(cfg, access_store)
     for username, entry in outbox.items():
         token = access_store.create_login_token(username, ttl_minutes=NOTIFICATION_LINK_TTL_MIN)
-        login_link = compose_external_url(cfg["base_url"], "fast-login", {"token": token, "next": "notifications"})
+        login_link = compose_external_url(link_base, "fast-login", {"token": token, "next": "notifications"})
         subject, body = build_notification_email(
-            cfg, entry["events"], access_store.get_notification_interval(username), login_link
+            {**cfg, "email_base_url": link_base},
+            entry["events"],
+            access_store.get_notification_interval(username),
+            login_link,
         )
         if not queue_email(cfg, access_store, [entry["email"]], subject, body):
             for recovery in (False, True):

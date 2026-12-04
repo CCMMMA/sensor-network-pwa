@@ -26,6 +26,7 @@ APPEARANCE_KEYS = (
     "web_theme_primary",
     "web_theme_secondary",
     "web_theme_accent",
+    "email_base_url",
 )
 
 

@@ -14,7 +14,7 @@ from PIL import Image, UnidentifiedImageError
 
 from sensor_network_pwa.anomalies import build_admin_network_dashboard
 from sensor_network_pwa.config import parse_boolish
-from sensor_network_pwa.mailer import compose_external_url, queue_email
+from sensor_network_pwa.mailer import compose_external_url, email_link_base, queue_email
 from sensor_network_pwa.storage import collect_instruments, get_station_preview
 from sensor_network_pwa.timeutil import parse_date_ymd, utc_now
 from sensor_network_pwa.validation import is_valid_email, safe_filename
@@ -84,6 +84,7 @@ def index():
         smtp_ready=bool(get_cfg().get("smtp_enabled") and get_cfg().get("smtp_host")),
         email_queue=email_queue,
         appearance=get_cfg(),
+        email_link_default=get_cfg().get("base_url", ""),
     )
 
 
@@ -145,6 +146,22 @@ def save_appearance():
     get_store().set_app_settings(values)
     get_cfg().update(values)
     return admin_done("settings", True, "Appearance settings saved")
+
+
+@bp.post("/admin/settings/email-links")
+@admin_required
+def save_email_links():
+    value = request.form.get("email_base_url", "").strip().rstrip("/")
+    if value:
+        parsed = urlsplit(value)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.query or parsed.fragment:
+            return admin_done(
+                "settings", False, "Public URL must be an http or https address such as https://portal.example.org"
+            )
+    get_store().set_app_settings({"email_base_url": value})
+    get_cfg()["email_base_url"] = value
+    shown = email_link_base(get_cfg())
+    return admin_done("settings", True, f"Email links now start with {shown}")
 
 
 @bp.route("/admin/dashboard")
@@ -337,7 +354,7 @@ def create_user():
     msg = f"User {username} created"
     if email:
         token = get_store().create_login_token(username, ttl_minutes=60)
-        link = compose_external_url(get_cfg()["base_url"], url_for("auth.fast_login"), {"token": token})
+        link = compose_external_url(email_link_base(get_cfg()), url_for("auth.fast_login"), {"token": token})
         sent = queue_email(
             get_cfg(),
             get_store(),
@@ -359,7 +376,9 @@ def approve_request(request_id: int):
     req = get_store().get_account_request(request_id)
     if req and req.get("email"):
         token = get_store().create_account_request_token(request_id, ttl_hours=48)
-        link = compose_external_url(get_cfg()["base_url"], url_for("auth.complete_account_request"), {"token": token})
+        link = compose_external_url(
+            email_link_base(get_cfg()), url_for("auth.complete_account_request"), {"token": token}
+        )
         sent = queue_email(
             get_cfg(),
             get_store(),
